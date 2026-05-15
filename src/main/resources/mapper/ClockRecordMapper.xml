@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.health.clock.mapper.ClockRecordMapper">
+    <insert id="insertRecord">
+        INSERT INTO clock_record(username,temperature,health_status,remark,create_time)
+        VALUES(#{username},#{temperature},#{healthStatus},#{remark},#{createTime})
+    </insert>
+
+    <select id="countTodayClock" resultType="int">
+        SELECT COUNT(*) FROM clock_record
+        WHERE username = #{username} AND DATE(create_time) = #{today}
+    </select>
+
+    <select id="listByUsername" resultType="com.health.clock.entity.ClockRecord">
+        SELECT * FROM clock_record WHERE username = #{username} ORDER BY create_time DESC
+    </select>
+
+    <delete id="deleteById">
+        DELETE FROM clock_record WHERE id=#{id}
+    </delete>
+
+    <update id="updateRecord">
+        UPDATE clock_record SET temperature=#{temperature},health_status=#{healthStatus},remark=#{remark}
+        WHERE id=#{id}
+    </update>
+</mapper>

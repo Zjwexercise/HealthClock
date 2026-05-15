@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>健康打卡</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+    .box{width:500px;margin:50px auto;padding:30px;background:#fff;border-radius:10px;box-shadow:0 0 10px #ccc}
+    h2{text-align:center;margin-bottom:20px;color:#333}
+    input,select,textarea{width:100%;padding:10px;margin:8px 0;border:1px solid #ddd;border-radius:5px}
+    button{padding:12px 20px;background:#42b983;color:#fff;border:none;border-radius:5px;margin-top:10px;cursor:pointer}
+    .btn{display:flex;gap:10px}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>每日健康打卡</h2>
+    <form id="clockForm">
+      <input type="number" step="0.1" min="35" max="42" id="temp" placeholder="体温（℃，35.0~42.0）" required>
+      <select id="status">
+        <option>健康</option>
+        <option>感冒</option>
+        <option>咳嗽</option>
+        <option>发烧</option>
+        <option>其他</option>
+      </select>
+      <textarea id="remark" rows="3" placeholder="备注"></textarea>
+      <div class="btn">
+        <button type="submit">提交打卡</button>
+        <button type="button" onclick="location.href='record.html'">查看记录</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    let user = localStorage.username
+    if(!user) location.href="login.html"
+
+    document.getElementById("clockForm").onsubmit = async (e) => {
+      e.preventDefault()
+      let temp = document.getElementById("temp").value
+      let status = document.getElementById("status").value
+      let remark = document.getElementById("remark").value
+      let res = await fetch("/clock/add", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({username: user, temperature: temp, healthStatus: status, remark: remark})
+      })
+      let data = await res.json()
+      alert(data.msg)
+      if(data.code === 200) location.href="record.html"
+    }
+  </script>
+</body>
+</html>

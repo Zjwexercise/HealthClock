@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>打卡记录</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+    .box{width:600px;margin:50px auto;padding:20px}
+    h2{text-align:center;margin-bottom:20px}
+    .item{padding:15px;border-bottom:1px solid #ddd}
+    button{margin-top:20px;padding:10px 20px;background:#42b983;color:#fff;border:none;border-radius:5px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>我的打卡记录</h2>
+    <div id="list"></div>
+    <button onclick="location.href='index.html'">返回打卡</button>
+  </div>
+
+  <script>
+    let user = localStorage.username
+    if(!user) location.href="login.html"
+
+    window.onload = async () => {
+      let res = await fetch("/clock/list?username="+user)
+      let data = await res.json()
+      let list = document.getElementById("list")
+      data.data.forEach(item => {
+        let div = document.createElement("div")
+        div.className="item"
+        div.innerHTML = `
+          <p>时间：${item.createTime}</p>
+          <p>体温：${item.temperature}℃</p>
+          <p>状态：${item.healthStatus}</p>
+          <p>备注：${item.remark}</p>
+        `
+        list.appendChild(div)
+      })
+    }
+  </script>
+</body>
+</html>
